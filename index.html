@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BOJOR • FLAME BOND • FULL APP v2 • 11.15 • $124B</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#050300;color:#f5e8c7;font-family:Inter,sans-serif;height:100vh;overflow:hidden;display:flex}
+#sidebar{width:250px;background:linear-gradient(180deg,#140e05 0%,#070500 100%);border-right:1px solid rgba(212,175,55,0.28);display:flex;flex-direction:column;padding:14px;gap:10px}
+.brand{font-family:Cinzel,serif;font-size:18px;letter-spacing:0.22em;color:#d4af37;line-height:1.1;text-align:center;padding:10px 0;border-bottom:1px solid rgba(212,175,55,0.2)}
+.brand small{display:block;font-size:10px;color:#fff;letter-spacing:0.18em;margin-top:4px}
+.escrow{margin-top:8px;background:radial-gradient(100% at 30% 20%,#1d1a0a 0%,#0a0802 100%);border:1px solid rgba(212,175,55,0.45);border-radius:12px;padding:10px 12px;text-align:center;box-shadow:0 0 22px rgba(212,175,55,0.18), inset 0 1px 0 rgba(255,255,255,0.06)}
+.escrow h4{font-size:8px;letter-spacing:0.22em;color:rgba(255,255,255,0.5)}
+.escrow.bal{font-family:Cinzel,serif;font-size:18px;color:#39ff14;margin-top:4px;text-shadow:0 0 10px rgba(57,255,20,0.6)}
+.escrow.sub{font-size:9px;color:rgba(255,255,255,0.5);margin-top:2px}
+.nav{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.nav button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.7);font-size:12px;letter-spacing:0.08em;cursor:pointer;transition:0.2s;text-align:left}
+.nav button.active,.nav button:hover{background:linear-gradient(180deg,rgba(212,175,55,0.22) 0%,rgba(212,175,55,0.08) 100%);border-color:#d4af37;color:#ffd86a;box-shadow:0 0 18px rgba(212,175,55,0.28)}
+.nav button i{font-style:normal;font-size:14px;width:20px;text-align:center}
+#main{flex:1;position:relative;display:flex;flex-direction:column;background:radial-gradient(120% at 50% 0%,#1a1205 0%,#050300 55%,#000 100%)}
+.topbar{height:48px;display:flex;justify-content:space-between;align-items:center;padding:0 16px;border-bottom:1px solid rgba(212,175,55,0.2);background:rgba(0,0,0,0.55);backdrop-filter:blur(10px)}
+.topbar.left{font-size:11px;letter-spacing:0.14em;color:rgba(255,255,255,0.6)}
+.topbar.left b{color:#d4af37}
+.topbar.right{display:flex;gap:10px;align-items:center}
+.sound{padding:6px 10px;border-radius:20px;border:1px solid rgba(212,175,55,0.35);background:rgba(212,175,55,0.12);color:#d4af37;font-size:10px;cursor:pointer}
+.page{position:absolute;inset:48px 0 0 0;display:none;padding:16px;overflow:auto}
+.page.active{display:flex;flex-direction:column}
+canvas#gameCanvas{width:100%;flex:1;border-radius:12px;background:radial-gradient(100% at 50% 20%,rgba(255,255,255,0.04) 0%,transparent 60%);border:1px solid rgba(212,175,55,0.18);cursor:crosshair;min-height:320px}
+#lettersBar{display:flex;gap:10px;justify-content:center;padding:10px;background:rgba(10,8,3,0.85);border:1px solid rgba(212,175,55,0.25);border-radius:12px;margin-top:10px;backdrop-filter:blur(8px);flex-wrap:wrap}
+.letterCard{width:78px;height:78px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border:2px solid transparent;transition:0.2s;position:relative}
+.letterCard.ltr{font-family:Cinzel,serif;font-size:26px;font-weight:800}
+.letterCard.nm{font-size:7px;letter-spacing:0.15em;margin-top:2px}
+.letterCard.locked{filter:grayscale(0.85) brightness(0.45);cursor:not-allowed}
+.letterCard.locked::after{content:'🔒';position:absolute;top:4px;right:4px;font-size:10px}
+.letterCard.active{transform:translateY(-4px) scale(1.06);box-shadow:0 0 22px currentColor;border-color:currentColor}
+.card-B{color:#ff3b2f;background:radial-gradient(120% at 30% 20%,#ff8a2a 0%,#b91a0a 55%,#2a0502 100%)}
+.card-O1{color:#ffd60a;background:radial-gradient(120% at 30% 20%,#fff3a0 0%,#e6b400 55%,#4a3800 100%)}
+.card-J{color:#00e5ff;background:radial-gradient(120% at 30% 20%,#7ef8ff 0%,#007a99 55%,#001d26 100%)}
+.card-O2{color:#39ff14;background:radial-gradient(120% at 30% 20%,#aaff9a 0%,#1ea800 55%,#0a2600 100%)}
+.card-R{color:#b967ff;background:radial-gradient(120% at 30% 20%,#e2b5ff 0%,#6d1ab9 55%,#1a0630 100%)}
+.grid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.tile{background:linear-gradient(180deg,#1a160a 0%,#0e0c06 100%);border:1px solid rgba(212,175,55,0.22);border-radius:12px;padding:12px;transition:0.2s}
+.tile:hover{border-color:#d4af37;box-shadow:0 0 20px rgba(212,175,55,0.2)}
+.tile h3{font-family:Cinzel,serif;font-size:13px;color:#d4af37}
+.tile p{font-size:11px;color:rgba(255,255,255,0.65);margin-top:4px;line-height:1.4}
+.escrowBox{background:linear-gradient(180deg,#0f1a0a 0%,#050a03 100%);border:1px solid rgba(57,255,20,0.35);border-radius:14px;padding:16px}
+.btn{width:100%;padding:10px;border-radius:8px;border:1px solid #d4af37;background:linear-gradient(180deg,#e8c86a 0%,#b8962e 100%);color:#1a1205;font-family:Cinzel,serif;font-weight:800;letter-spacing:0.12em;cursor:pointer}
+.btn.secondary{background:transparent;color:#d4af37}
+</style>
+</head>
+<body>
+<div id="sidebar">
+  <div class="brand">BOJOR<br><small>JAMAICA COLLECTION • 11.15 • BOND UNBROKEN</small></div>
+  <div class="escrow"><h4>ESCROW ACCOUNT • SECURED</h4><div class="bal">$124,000,000,000</div><div class="sub">Replaces win points • Visible on all pages</div><div class="sub" style="color:#d4af37;margin-top:6px">B • O(8) • J[8legs] • O(8) • R</div></div>
+  <div class="nav">
+    <button class="active" data-page="play"><i>🔥</i> FLAME BOND • PLAY</button>
+    <button data-page="chars"><i>♟️</i> CHARACTERS • 5 LETTERS</button>
+    <button data-page="jewel"><i>💎</i> JEWELRY • DESIGNS</button>
+    <button data-page="escrow"><i>🏦</i> ESCROW • $124B RECEIPT</button>
+    <button data-page="about"><i>📜</i> ABOUT • LAYOUT</button>
+  </div>
+</div>
+<div id="main">
+  <div class="topbar"><div class="left">ACTIVE <b id="activeLabel">B - BLAZE GUARDIAN</b> • FLAMES <b id="flameCount">0</b> • ESCROW <b style="color:#39ff14">$124B</b></div><div class="right"><button class="sound" id="soundBtn">🔊 SOUND OFF - CLICK TO ENABLE</button></div></div>
+
+  <div class="page active" id="page-play">
+    <canvas id="gameCanvas"></canvas>
+    <div id="lettersBar"></div>
+    <div style="margin-top:8px;font-size:10px;color:rgba(255,255,255,0.4);text-align:center">Drag flame from active orb into next orb to bond. Laptop: mouse drag. Unlocks: O 120, J 300, O2 520, R 800 flames.</div>
+  </div>
+
+  <div class="page" id="page-chars">
+    <div class="grid">
+      <div class="tile" style="border-color:#ff3b2f"><h3>B • BLAZE GUARDIAN</h3><p>Ornate B with filigree. Fire orb. Ability: Flame Dash + Scorpio Shield. Leaves continuous trail. FREE.</p></div>
+      <div class="tile" style="border-color:#ffd60a"><h3>O • ORBIT KEEPER • 8</h3><p>First O holding small 8 inside. Orbit Rings + Infinity 8. Slows enemies. Need 120 flames.</p></div>
+      <div class="tile" style="border-color:#00e5ff"><h3>J • J-STING • SCORPIO 8 LEGS</h3><p>Central Scorpio 8 legs + 2 pincers. Dual stings touching both O's no break. 8-Leg Leap + Dual Sting. Need 300.</p></div>
+      <div class="tile" style="border-color:#39ff14"><h3>O2 • NOVA CORE • 8</h3><p>Second O with 8 inside, Jamaica green. Nova Burst + Bond Link. Heals bond. Need 520.</p></div>
+      <div class="tile" style="border-color:#b967ff"><h3>R • RECKONING TAIL</h3><p>R as scorpion tail forming bonded U. Tail Whip + U-Bond Seal. Locks both O's. Need 800.</p></div>
+    </div>
+  </div>
+
+  <div class="page" id="page-jewel">
+    <div class="grid">
+      <div class="tile"><h3>BANGLE • 4-VIEW</h3><p>On-hand, side, flat-lay, inside engraving. 18k Gold, black enamel, Jamaica RYG, 11.15 x2. Lovable velvet background.</p></div>
+      <div class="tile"><h3>PENDANT • 4-VIEW</h3><p>Front on-chain, side thickness, flat-lay, back engraving. Same bond continuous. 60x45mm.</p></div>
+      <div class="tile"><h3>BLUEPRINT</h3><p>65mm bangle, 15mm width, 5mm thick. Chain 22" Cuban. Tolerance ±0.2mm.</p></div>
+      <div class="tile"><h3>LOOKBOOK</h3><p>Bangle + pendant worn together on dark skin, black shirt, gold chain.</p></div>
+    </div>
+  </div>
+
+  <div class="page" id="page-escrow">
+    <div class="escrowBox">
+      <h3 style="font-family:Cinzel,serif;color:#39ff14">ESCROW SECURED: $124,000,000,000.00</h3>
+      <p style="margin-top:8px;font-size:12px;color:rgba(255,255,255,0.7)">Replaces win points. Every flame bond adds visibility. Luxury: black velvet damask + gold baroque + Jamaica glow. All designs visible & loveable.</p>
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+        <div class="tile" style="flex:1;min-width:110px"><h3>$124B</h3><p>Escrow Main</p></div>
+        <div class="tile" style="flex:1;min-width:110px"><h3 id="txFlames">0 🔥</h3><p>Flames Bonded</p></div>
+        <div class="tile" style="flex:1;min-width:110px"><h3>11.15</h3><p>Hallmark Seal</p></div>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" onclick="exportEscrowPDF()" style="flex:1;min-width:200px;background:linear-gradient(180deg,#a8ff9a 0%, #39ff14 100%);color:#041a00;border-color:#39ff14">📄 EXPORT ESCROW RECEIPT PDF</button>
+        <button class="btn secondary" onclick="window.print()" style="flex:1;min-width:140px">🖨️ PRINT ALL</button>
+      </div>
+      <div style="margin-top:12px;font-size:10px;color:rgba(255,255,255,0.4)">TX ID: BOJOR-11.15-<span id="txId"></span> • DATE: <span id="txDate"></span> • BOND: B•O(8)•J[8]•O(8)•R Continuous</div>
+    </div>
+  </div>
+
+  <div class="page" id="page-about"><div class="tile"><h3>BOJOR FLAME BOND • HIGH-END LAYOUT FEATURES</h3><p style="margin-top:8px;font-size:12px;line-height:1.6">Sidebar: Escrow $124B always visible. Topbar: Active character + flames + sound toggle. Pages: Play (canvas + letter bar + continuous U bond), Characters (5 tiles with colors & abilities), Jewelry (4 tiles for bangle/pendant/blueprint/lookbook), Escrow (receipt with export PDF), About (bond lore). Background sound: Ambient gold shimmer drone 110Hz+220.5Hz all through, friendly while playing. Each letter ball crafted with same features as first draft: ornate B, O with 8 inside, J scorpion 8 legs + pincers, second O with 8, R tail U-seal. Bond unbroken, Jamaica edition, lovable views background black velvet damask + gold ornate frame.</p></div></div>
+</div>
+
+<script>
+let audioCtx,gain,osc1,osc2,playing=false;
+function initSound(){
+  if(audioCtx) return;
+  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  gain=audioCtx.createGain();gain.gain.value=0;gain.connect(audioCtx.destination);
+  osc1=audioCtx.createOscillator();osc1.frequency.value=110;osc1.type='triangle';osc1.connect(gain);osc1.start();
+  osc2=audioCtx.createOscillator();osc2.frequency.value=220.5;osc2.type='sine';osc2.connect(gain);osc2.start();
+  const filter=audioCtx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=800;
+  gain.connect(filter);filter.connect(audioCtx.destination);
+}
+function toggleSound(){
+  initSound();
+  playing=!playing;
+  if(playing){gain.gain.linearRampToValueAtTime(0.035,audioCtx.currentTime+0.6);document.getElementById('soundBtn').textContent='🔊 SOUND ON • GOLD SHIMMER';}
+  else{gain.gain.linearRampToValueAtTime(0,audioCtx.currentTime+0.4);document.getElementById('soundBtn').textContent='🔇 SOUND OFF';}
+}
+document.getElementById('soundBtn').onclick=toggleSound;
+
+document.querySelectorAll('.nav button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-'+b.dataset.page).classList.add('active');
+    if(b.dataset.page==='play') resize();
+  };
+});
+
+const LETTERS=[
+  {id:'B',name:'BLAZE GUARDIAN',color:'#ff3b2f',accent:'#ff8a2a',need:0,locked:false},
+  {id:'O',name:'ORBIT KEEPER • 8',color:'#ffd60a',accent:'#fff3a0',need:120,locked:true},
+  {id:'J',name:'J-STING • SCORPIO',color:'#00e5ff',accent:'#7ef8ff',need:300,locked:true},
+  {id:'O2',name:'NOVA CORE • 8',color:'#39ff14',accent:'#aaff9a',need:520,locked:true},
+  {id:'R',name:'RECKONING TAIL',color:'#b967ff',accent:'#e2b5ff',need:800,locked:true},
+];
+let state={active:0,flames:0,particles:[],flameLinks:[],mouse:{x:0,y:0,down:false}};
+const canvas=document.getElementById('gameCanvas'),ctx=canvas.getContext('2d');
+function resize(){canvas.width=canvas.offsetWidth*(devicePixelRatio||1);canvas.height=canvas.offsetHeight*(devicePixelRatio||1);initNodes();}
+window.addEventListener('resize',resize);
+let nodes=[];
+function initNodes(){nodes=LETTERS.map((L,i)=>({x:[0.15,0.32,0.5,0.68,0.85][i]*canvas.width,y:canvas.height*0.52,r:56*(devicePixelRatio||1),idx:i}));}
+function initBar(){
+  const bar=document.getElementById('lettersBar');bar.innerHTML='';
+  LETTERS.forEach((L,i)=>{
+    const d=document.createElement('div');d.className=`letterCard ${L.locked?'locked':''} ${i===state.active?'active':''} card-${L.id}`;
+    d.innerHTML=`<div class="ltr">${L.id==='O2'?'O':L.id}</div><div class="nm">${L.id==='O2'?'O • 8':L.id}</div>`;
+    d.onclick=()=>{if(L.locked&&state.flames<L.need)return;if(L.locked){L.locked=false;}setActive(i);};
+    bar.appendChild(d);
+  });
+}
+function setActive(i){state.active=i;document.getElementById('activeLabel').textContent=`${LETTERS[i].id==='O2'?'O':LETTERS[i].id} - ${LETTERS[i].name}`;initBar();}
+canvas.addEventListener('mousemove',e=>{const r=canvas.getBoundingClientRect();state.mouse.x=(e.clientX-r.left)*(devicePixelRatio||1);state.mouse.y=(e.clientY-r.top)*(devicePixelRatio||1);});
+canvas.addEventListener('mousedown',()=>{state.mouse.down=true;if(!playing)toggleSound();});
+canvas.addEventListener('mouseup',()=>state.mouse.down=false);
+canvas.addEventListener('touchmove',e=>{const r=canvas.getBoundingClientRect();const t=e.touches[0];state.mouse.x=(t.clientX-r.left)*(devicePixelRatio||1);state.mouse.y=(t.clientY-r.top)*(devicePixelRatio||1);state.mouse.down=true;},{passive:true});
+canvas.addEventListener('touchend',()=>state.mouse.down=false);
+function spawnFlame(x,y,c){state.particles.push({x,y,vx:(Math.random()-0.5)*6,vy:(Math.random()-0.5)*6-1,life:1,color:c,size:Math.random()*6+3});}
+function update(){
+  nodes.forEach((n,i)=>{n.r=(i===state.active?70:54)*(devicePixelRatio||1)*(0.88+Math.sin(Date.now()*0.004+i)*0.12);});
+  if(state.mouse.down){
+    let a=nodes[state.active];
+    if(Math.hypot(state.mouse.x-a.x,state.mouse.y-a.y)<260){
+      spawnFlame(a.x+(state.mouse.x-a.x)*0.15,a.y+(state.mouse.y-a.y)*0.15,LETTERS[state.active].color);
+      nodes.forEach((n,j)=>{if(j<=state.active)return;if(Math.hypot(state.mouse.x-n.x,state.mouse.y-n.y)<n.r*1.25){
+        state.flameLinks.push({from:state.active,to:j,life:1});state.flames+=35;
+        if(LETTERS[j].locked&&state.flames>=LETTERS[j].need){LETTERS[j].locked=false;setActive(j);}
+        else if(!LETTERS[j].locked){setActive(j);}
+      }});
+    }
+  }
+  state.particles=state.particles.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.05;p.life-=0.018;p.size*=0.992;return p.life>0;});
+  state.flameLinks=state.flameLinks.filter(l=>(l.life-=0.008)>0);
+  document.getElementById('flameCount').textContent=Math.floor(state.flames);
+  const txF=document.getElementById('txFlames'); if(txF) txF.textContent=Math.floor(state.flames)+' 🔥';
+}
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.save();ctx.lineWidth=3*(devicePixelRatio||1);
+  state.flameLinks.forEach(l=>{
+    let a=nodes[l.from],b=nodes[l.to];
+    let g=ctx.createLinearGradient(a.x,a.y,b.x,b.y);g.addColorStop(0,LETTERS[l.from].color);g.addColorStop(1,LETTERS[l.to].color);
+    ctx.strokeStyle=g;ctx.globalAlpha=l.life;ctx.beginPath();ctx.moveTo(a.x,a.y+28);let mx=(a.x+b.x)/2,by=Math.max(a.y,b.y)+100;ctx.quadraticCurveTo(mx,by,b.x,b.y+28);ctx.stroke();
+  });ctx.restore();
+  nodes.forEach((n,i)=>{
+    let L=LETTERS[i];ctx.save();ctx.globalAlpha=L.locked?0.35:1;
+    let glow=ctx.createRadialGradient(n.x,n.y,n.r*0.2,n.x,n.y,n.r*2);glow.addColorStop(0,L.color+'88');glow.addColorStop(1,'transparent');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(n.x,n.y,n.r*2,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle=L.accent;ctx.lineWidth=2*(devicePixelRatio||1);ctx.globalAlpha=0.6;ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.stroke();
+    let gg=ctx.createRadialGradient(n.x-n.r*0.3,n.y-n.r*0.3,n.r*0.1,n.x,n.y,n.r);gg.addColorStop(0,L.accent);gg.addColorStop(0.5,L.color);gg.addColorStop(1,'#1a0a00');ctx.fillStyle=gg;ctx.globalAlpha=1;ctx.beginPath();ctx.arc(n.x,n.y,n.r*0.9,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font=`800 ${n.r*0.82}px Cinzel`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(L.id==='O2'?'O':L.id,n.x,n.y+2);
+    if(L.id.includes('O')){ctx.font=`600 ${n.r*0.32}px Cinzel`;ctx.fillStyle='#1a1205';ctx.fillText('8',n.x,n.y+2);}
+    ctx.restore();
+  });
+  state.particles.forEach(p=>{ctx.save();ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.shadowBlur=12;ctx.shadowColor=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();ctx.restore();});
+}
+function loop(){update();draw();requestAnimationFrame(loop);}
+function exportEscrowPDF(){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+  doc.setFillColor(5,3,0); doc.rect(0,0,297,210,'F');
+  doc.setDrawColor(212,175,55); doc.setLineWidth(1.2); doc.rect(6,6,285,198);
+  doc.setDrawColor(212,175,55); doc.setLineWidth(0.3); doc.rect(10,10,277,190);
+  doc.setFont('times','bold'); doc.setFontSize(34); doc.setTextColor(212,175,55);
+  doc.text('BOJOR JAMAICA COLLECTION',147,28,{align:'center'});
+  doc.setFontSize(16); doc.setTextColor(255,255,255); doc.text('ESCROW SECURED TRANSACTION RECEIPT',147,38,{align:'center'});
+  doc.setFontSize(42); doc.setTextColor(57,255,20); doc.text('$124,000,000,000.00',147,62,{align:'center'});
+  doc.setFontSize(12); doc.setTextColor(212,175,55);
+  doc.text(`TRANSACTION ID: BOJOR-11.15-${Date.now()}`,20,80);
+  doc.text(`DATE: ${new Date().toLocaleString()}`,20,88);
+  doc.text(`BOND: B[Ornate] • O(8) • J[Scorpion 8 Legs + 2 Pincers] • O(8) • R[Tail U-Seal] • CONTINUOUS`,20,96);
+  doc.text(`FLAMES BONDED: ${Math.floor(state.flames)} • ACTIVE: ${LETTERS[state.active].name} • LEVEL: ${state.active+1}/5`,20,104);
+  doc.setFontSize(10); doc.setTextColor(245,232,199);
+  doc.text('Designs Included: Bangle 4-View Sheet, Pendant 4-View Sheet, Blueprint Measurements, Lookbook Worn Together,',20,118);
+  doc.text('Black Velvet Damask Background, 18k Gold Polished, Black Enamel, Jamaica Red-Yellow-Green, 11.15 x2 Hallmark, Bond Unbroken.',20,124);
+  doc.text(`Escrow replaces win points. All designs visible & loveable. Sound: Gold Shimmer Ambient.`,20,132);
+  doc.setFontSize(9); doc.setTextColor(212,175,55); doc.text('BOND UNBROKEN • ESCROW REPLACES WIN POINTS • ALL DESIGNS VISIBLE & LOVEABLE',147,185,{align:'center'});
+  doc.text('BOJOR FLAME BOND v2 • 11.15 • FULL APP',147,191,{align:'center'});
+  doc.save(`BOJOR_Escrow_$124B_${Date.now()}_11.15.pdf`);
+}
+document.getElementById('txId').textContent=Date.now().toString().slice(-8);
+document.getElementById('txDate').textContent=new Date().toLocaleString();
+resize();initBar();setActive(0);loop();
+</script>
+</body>
+</html>
